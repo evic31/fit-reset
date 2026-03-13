@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calistenia — Plan de Reincorporación 2026</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #f9f8f5; color: #1a1a18; padding: 2rem 1rem; }
+  .container { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 20px; font-weight: 500; margin-bottom: 6px; }
+  .subtitle { font-size: 13px; color: #888; margin-bottom: 2rem; }
+
+  /* Phase nav */
+  .phase-nav { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .phase-btn {
+    padding: 6px 16px; border-radius: 8px;
+    border: 0.5px solid #ccc;
+    background: transparent; cursor: pointer;
+    font-size: 13px; font-weight: 400;
+    color: #666; transition: all 0.15s;
+  }
+  .phase-btn.active {
+    background: #f0ede8; color: #1a1a18;
+    border-color: #999; font-weight: 500;
+  }
+
+  /* Meta cards */
+  .phase-header { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 1.25rem; }
+  .meta-card { background: #f0ede8; border-radius: 8px; padding: 10px 14px; }
+  .meta-label { font-size: 11px; color: #999; margin: 0 0 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .meta-val { font-size: 15px; font-weight: 500; color: #1a1a18; margin: 0; }
+
+  /* Week bar */
+  .week-bar { display: flex; gap: 4px; margin-bottom: 1.5rem; align-items: center; }
+  .week-seg { height: 4px; border-radius: 2px; flex: 1; background: #ddd; }
+  .week-seg.active { background: #888; }
+  .week-label { font-size: 11px; color: #999; white-space: nowrap; margin-left: 6px; }
+
+  /* Session cards */
+  .sessions-grid { display: flex; flex-direction: column; gap: 10px; }
+  .session-card { background: #fff; border: 0.5px solid #e0ddd8; border-radius: 12px; overflow: hidden; }
+  .session-header {
+    padding: 10px 16px; display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; border-bottom: 0.5px solid transparent; transition: background 0.1s;
+  }
+  .session-header:hover { background: #f9f8f5; }
+  .session-header.open { border-bottom-color: #e0ddd8; }
+  .session-title { font-size: 14px; font-weight: 500; color: #1a1a18; }
+  .session-tag { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 400; }
+  .tag-push { background: #FAECE7; color: #993C1D; }
+  .tag-pull { background: #E6F1FB; color: #185FA5; }
+  .tag-core { background: #EAF3DE; color: #3B6D11; }
+  .tag-full { background: #EEEDFE; color: #534AB7; }
+  .tag-skill { background: #FAEEDA; color: #854F0B; }
+  .tag-legs { background: #FBEAF0; color: #993556; }
+  .chevron { font-size: 12px; color: #aaa; transition: transform 0.2s; }
+  .chevron.open { transform: rotate(180deg); }
+  .session-body { padding: 12px 16px; display: none; }
+  .session-body.open { display: block; }
+  .ex-list { list-style: none; }
+  .ex-item { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 0.5px solid #e8e5e0; font-size: 13px; }
+  .ex-item:last-child { border-bottom: none; }
+  .ex-dot { width: 6px; height: 6px; border-radius: 50%; background: #ccc; margin-top: 5px; flex-shrink: 0; }
+  .ex-name { flex: 1; color: #1a1a18; }
+  .ex-sets { color: #aaa; font-size: 12px; white-space: nowrap; }
+  .note-box { margin-top: 1rem; padding: 10px 14px; border-left: 2px solid #ccc; font-size: 13px; color: #666; line-height: 1.6; }
+
+  /* Day tabs (phase 3) */
+  .day-tabs { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+  .day-tab {
+    flex: 1; padding: 8px 12px; border-radius: 8px;
+    border: 0.5px solid #ccc; background: transparent; cursor: pointer;
+    font-size: 13px; font-weight: 400; text-align: center;
+    color: #666; transition: all 0.15s;
+  }
+  .day-tab.active { background: #f0ede8; color: #1a1a18; border-color: #999; font-weight: 500; }
+  .day-sub { font-size: 11px; color: #aaa; margin-top: 2px; display: block; }
+  .day-content { display: none; }
+  .day-content.active { display: block; }
+  .block { margin-bottom: 1.25rem; }
+  .block-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #aaa; font-weight: 500; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 0.5px solid #e8e5e0; }
+  .tag { display: inline-block; font-size: 11px; padding: 2px 9px; border-radius: 20px; margin-left: 6px; vertical-align: middle; }
+  .tag-gym { background: #E1F5EE; color: #0F6E56; }
+  .tag-cal { background: #FAEEDA; color: #854F0B; }
+  .skill-banner { padding: 8px 14px; border-radius: 8px; font-size: 12px; margin-bottom: 10px; background: #E6F1FB; color: #185FA5; border: 0.5px solid #b5d4f4; }
+  .ex-row { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; border-bottom: 0.5px solid #e8e5e0; font-size: 13px; }
+  .ex-row:last-child { border-bottom: none; }
+  .ex-name2 { flex: 1; color: #1a1a18; }
+  .ex-vol { font-size: 12px; color: #aaa; white-space: nowrap; }
+  .ex-note { font-size: 11px; color: #aaa; display: block; margin-top: 2px; }
+  .home-box { margin-top: 1.25rem; padding: 12px 14px; border-radius: 8px; background: #f0ede8; font-size: 13px; color: #666; line-height: 1.6; }
+  .home-box strong { font-weight: 500; color: #1a1a18; }
+
+  .phase-section { display: none; }
+  .phase-section.active { display: block; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Plan de reincorporación — Calistenia + Gym</h1>
+  <p class="subtitle">Híbrido 3 días / semana · 2026</p>
+
+  <div class="phase-nav">
+    <button class="phase-btn active" onclick="showPhase(0)">Fase 1 — Reactivación</button>
+    <button class="phase-btn" onclick="showPhase(1)">Fase 2 — Base</button>
+    <button class="phase-btn" onclick="showPhase(2)">Fase 3 — Híbrido completo</button>
+  </div>
+
+  <!-- FASE 1 -->
+  <div class="phase-section active" id="phase-0">
+    <div class="week-bar">
+      <div class="week-seg active"></div><div class="week-seg active"></div>
+      <div class="week-seg active"></div><div class="week-seg active"></div>
+      <div class="week-seg"></div><div class="week-seg"></div>
+      <div class="week-seg"></div><div class="week-seg"></div>
+      <div class="week-seg"></div><div class="week-seg"></div>
+      <div class="week-seg"></div><div class="week-seg"></div>
+      <span class="week-label">semanas 1–4</span>
+    </div>
+    <div class="phase-header">
+      <div class="meta-card"><p class="meta-label">días/semana</p><p class="meta-val">3</p></div>
+      <div class="meta-card"><p class="meta-label">estructura</p><p class="meta-val">Full body</p></div>
+      <div class="meta-card"><p class="meta-label">habilidades</p><p class="meta-val">No todavía</p></div>
+    </div>
+    <div class="sessions-grid">
+      <div class="session-card">
+        <div class="session-header" onclick="toggle(this)">
+          <span class="session-title">Sesión A · Full body (días 1 y 3)</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="session-tag tag-full">Full body</span>
+            <span class="chevron">▼</span>
+          </div>
+        </div>
+        <div class="session-body">
+          <ul class="ex-list">
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Dead hang</span><span class="ex-sets">3 × 20–30 s</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Scapular pulls</span><span class="ex-sets">3 × 10</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Push-ups (inclinadas si hace falta)</span><span class="ex-sets">3 × 10–15</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Australian rows</span><span class="ex-sets">3 × 10–12</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Pike push-ups</span><span class="ex-sets">3 × 8–10</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Hollow body hold</span><span class="ex-sets">3 × 20–30 s</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Sentadilla búlgara</span><span class="ex-sets">3 × 10 c/u</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Movilidad hombros + muñecas</span><span class="ex-sets">10 min</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="session-card">
+        <div class="session-header" onclick="toggle(this)">
+          <span class="session-title">Sesión B · Full body (día 2)</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="session-tag tag-full">Full body</span>
+            <span class="chevron">▼</span>
+          </div>
+        </div>
+        <div class="session-body">
+          <ul class="ex-list">
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Dead hang</span><span class="ex-sets">3 × 20–30 s</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Chin-ups (con banda si hace falta)</span><span class="ex-sets">3 × 5–8</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Dips en paralelas o silla</span><span class="ex-sets">3 × 8–12</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Rows en TRX o barra baja</span><span class="ex-sets">3 × 10–12</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Plank recto</span><span class="ex-sets">3 × 30–40 s</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Glute bridge a una pierna</span><span class="ex-sets">3 × 10 c/u</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Movilidad caderas + columna</span><span class="ex-sets">10 min</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="note-box">Objetivo de esta fase: que las articulaciones recuerden, no que los músculos sufran. Si algo duele de forma articular (no muscular), baja el rango de movimiento antes de bajar las series.</div>
+  </div>
+
+  <!-- FASE 2 -->
+  <div class="phase-section" id="phase-1">
+    <div class="week-bar">
+      <div class="week-seg"></div><div class="week-seg"></div>
+      <div class="week-seg"></div><div class="week-seg"></div>
+      <div class="week-seg active"></div><div class="week-seg active"></div>
+      <div class="week-seg active"></div><div class="week-seg active"></div>
+      <div class="week-seg active"></div><div class="week-seg active"></div>
+      <div class="week-seg"></div><div class="week-seg"></div>
+      <span class="week-label">semanas 5–10</span>
+    </div>
+    <div class="phase-header">
+      <div class="meta-card"><p class="meta-label">días/semana</p><p class="meta-val">3–4</p></div>
+      <div class="meta-card"><p class="meta-label">estructura</p><p class="meta-val">Push / Pull</p></div>
+      <div class="meta-card"><p class="meta-label">habilidades</p><p class="meta-val">Fundamentos</p></div>
+    </div>
+    <div class="sessions-grid">
+      <div class="session-card">
+        <div class="session-header" onclick="toggle(this)">
+          <span class="session-title">Push</span>
+          <div style="display:flex;gap:8px;align-items:center;"><span class="session-tag tag-push">Empuje</span><span class="chevron">▼</span></div>
+        </div>
+        <div class="session-body">
+          <ul class="ex-list">
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Dips en paralelas</span><span class="ex-sets">4 × 8–12</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Push-ups declinadas</span><span class="ex-sets">3 × 10–15</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Pike push-ups (a handstand push-up)</span><span class="ex-sets">3 × 6–10</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Planche lean (30–45 s acumulados)</span><span class="ex-sets">4 × hold</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Hollow body rockers</span><span class="ex-sets">3 × 10</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="session-card">
+        <div class="session-header" onclick="toggle(this)">
+          <span class="session-title">Pull</span>
+          <div style="display:flex;gap:8px;align-items:center;"><span class="session-tag tag-pull">Tracción</span><span class="chevron">▼</span></div>
+        </div>
+        <div class="session-body">
+          <ul class="ex-list">
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Pull-ups pronadas</span><span class="ex-sets">4 × 5–8</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Chin-ups supinas</span><span class="ex-sets">3 × 6–10</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Tuck front lever hold</span><span class="ex-sets">4 × 8–12 s</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Scapular pull-ups</span><span class="ex-sets">3 × 10</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Dead hang</span><span class="ex-sets">3 × 30 s</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="session-card">
+        <div class="session-header" onclick="toggle(this)">
+          <span class="session-title">Core + piernas</span>
+          <div style="display:flex;gap:8px;align-items:center;"><span class="session-tag tag-legs">Piernas</span><span class="chevron">▼</span></div>
+        </div>
+        <div class="session-body">
+          <ul class="ex-list">
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">L-sit tuck en paralelas</span><span class="ex-sets">4 × hold máx</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Dragon flag negativas</span><span class="ex-sets">3 × 5</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Sentadilla pistol asistida</span><span class="ex-sets">3 × 6 c/u</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Puente de glúteo a una pierna</span><span class="ex-sets">3 × 10 c/u</span></li>
+            <li class="ex-item"><div class="ex-dot"></div><span class="ex-name">Step-ups con carga</span><span class="ex-sets">3 × 10 c/u</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="note-box">El tuck front lever y el planche lean son los primeros contactos con habilidades — no se busca progresión rápida, se busca que el sistema nervioso las reconozca. Calidad sobre duración.</div>
+  </div>
+
+  <!-- FASE 3 -->
+  <div class="phase-section" id="phase-2">
+    <div class="week-bar">
+      <div class="week-seg"></div><div class="week-seg"></div>
+      <div class="week-seg"></div><div class="week-seg"></div>
+      <div class="week-seg"></div><div class="week-seg"></div>
+      <div class="week-seg"></div><div class="week-seg"></div>
+      <div class="week-seg"></div><div class="week-seg"></div>
+      <div class="week-seg active"></div><div class="week-seg active"></div>
+      <span class="week-label">semana 11+</span>
+    </div>
+    <div class="phase-header">
+      <div class="meta-card"><p class="meta-label">días/semana</p><p class="meta-val">3</p></div>
+      <div class="meta-card"><p class="meta-label">estructura</p><p class="meta-val">Push / Pull / Full</p></div>
+      <div class="meta-card"><p class="meta-label">habilidades</p><p class="meta-val">Progresión activa</p></div>
+    </div>
+    <div class="day-tabs">
+      <button class="day-tab active" onclick="showDay(0)">Día 1<span class="day-sub">Push + Planche</span></button>
+      <button class="day-tab" onclick="showDay(1)">Día 2<span class="day-sub">Pull + Front lever</span></button>
+      <button class="day-tab" onclick="showDay(2)">Día 3<span class="day-sub">Full + Muscle-up</span></button>
+    </div>
+
+    <div class="day-content active" id="day-0">
+      <div class="block">
+        <p class="block-label">Bloque 1 · habilidad <span class="tag tag-cal">Calistenia</span> — 15 min</p>
+        <div class="skill-banner">Planche — siempre en fresco, antes del trabajo de fuerza</div>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Planche lean progresivo<span class="ex-note">paralelas casa o suelo</span></span><span class="ex-vol">5 × 20 s</span></div>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Tuck planche hold<span class="ex-note">solo si el lean ya es sólido</span></span><span class="ex-vol">4 × 8–12 s</span></div>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Pseudo planche push-ups<span class="ex-note">manos giradas hacia fuera, inclinación progresiva</span></span><span class="ex-vol">3 × 8</span></div>
+      </div>
+      <div class="block">
+        <p class="block-label">Bloque 2 · fuerza push <span class="tag tag-gym">Gym</span></p>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Press banca plano</span><span class="ex-vol">4 × 6–8</span></div>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Press militar (barra o mancuernas)</span><span class="ex-vol">3 × 8–10</span></div>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Dips lastrados o en máquina</span><span class="ex-vol">3 × 8–10</span></div>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Lateral raises</span><span class="ex-vol">3 × 12–15</span></div>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Hollow body hold</span><span class="ex-vol">3 × 30 s</span></div>
+      </div>
+      <div class="note-box">El gym en días push construye la fuerza que el planche necesita — tríceps, hombro anterior y serrato. Están conectados.</div>
+    </div>
+
+    <div class="day-content" id="day-1">
+      <div class="block">
+        <p class="block-label">Bloque 1 · habilidad <span class="tag tag-cal">Calistenia</span> — 15 min</p>
+        <div class="skill-banner">Front lever — barras al aire libre o barra del gym</div>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Dead hang + scapular pulls<span class="ex-note">activación escapular antes de entrar en lever</span></span><span class="ex-vol">3 × 10</span></div>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Tuck front lever hold</span><span class="ex-vol">5 × 10–15 s</span></div>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Front lever raises (tuck)<span class="ex-note">desde colgado, subir a posición y bajar lento</span></span><span class="ex-vol">3 × 5</span></div>
+      </div>
+      <div class="block">
+        <p class="block-label">Bloque 2 · fuerza pull <span class="tag tag-gym">Gym</span></p>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Dominadas lastradas o con banda<span class="ex-note">pronadas y supinas, alterna semanas</span></span><span class="ex-vol">4 × 5–8</span></div>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Remo en polea baja o barra T</span><span class="ex-vol">3 × 8–10</span></div>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Face pulls</span><span class="ex-vol">3 × 15</span></div>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Curl martillo</span><span class="ex-vol">3 × 10–12</span></div>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">L-sit en paralelas de casa<span class="ex-note">finisher de core</span></span><span class="ex-vol">4 × hold máx</span></div>
+      </div>
+      <div class="note-box">Las dominadas del gym y el front lever se alimentan mutuamente — dorsal, redondo mayor, core antiextensión. Son el mismo patrón en distintos planos.</div>
+    </div>
+
+    <div class="day-content" id="day-2">
+      <div class="block">
+        <p class="block-label">Bloque 1 · habilidad <span class="tag tag-cal">Calistenia</span> — 15 min</p>
+        <div class="skill-banner">Muscle-up — barras al aire libre</div>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Pull-ups explosivas<span class="ex-note">pecho a la barra, no solo barbilla</span></span><span class="ex-vol">5 × 3–5</span></div>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Dips en barra alta + transición<span class="ex-note">trabajar la fase de empuje por separado</span></span><span class="ex-vol">3 × 5</span></div>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Muscle-up asistido o negativo<span class="ex-note">según nivel del día</span></span><span class="ex-vol">3 × 3</span></div>
+      </div>
+      <div class="block">
+        <p class="block-label">Bloque 2 · full body <span class="tag tag-gym">Gym</span></p>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Sentadilla libre o hack squat</span><span class="ex-vol">4 × 6–8</span></div>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Romanian deadlift</span><span class="ex-vol">3 × 8–10</span></div>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Press banca inclinado</span><span class="ex-vol">3 × 8–10</span></div>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Remo en máquina o cable</span><span class="ex-vol">3 × 10–12</span></div>
+        <div class="ex-row"><div class="ex-dot"></div><span class="ex-name2">Plank + variaciones de core</span><span class="ex-vol">3 × 30–45 s</span></div>
+      </div>
+      <div class="note-box">Las piernas se trabajan aquí porque los días 1 y 2 ya tienen suficiente carga de tren superior. No hace falta un día de pierna independiente con 3 días semanales.</div>
+    </div>
+
+    <div class="home-box">
+      <strong>Paralelas de casa — uso fuera del gym</strong><br>
+      Planche lean o tuck hold en días de descanso (5–10 min, sin fatiga acumulada). L-sit progresivo cualquier día como activación. La consistencia de pequeños bloques construye la habilidad igual que las sesiones largas.
+    </div>
+  </div>
+
+</div>
+
+<script>
+function showPhase(idx) {
+  document.querySelectorAll('.phase-section').forEach((el, i) => {
+    el.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.phase-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i === idx);
+  });
+}
+function toggle(header) {
+  const body = header.nextElementSibling;
+  const chevron = header.querySelector('.chevron');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  header.classList.toggle('open', !isOpen);
+  chevron.classList.toggle('open', !isOpen);
+}
+function showDay(idx) {
+  document.querySelectorAll('.day-content').forEach((el, i) => {
+    el.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.day-tab').forEach((btn, i) => {
+    btn.classList.toggle('active', i === idx);
+  });
+}
+</script>
+</body>
+</html>
